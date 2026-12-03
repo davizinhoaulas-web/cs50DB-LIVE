@@ -164,3 +164,16 @@ def admin_edit(movie_id):
         )
         return redirect(f"/movie/{movie_id}")
     return render_template("admin_edit_form.html", m=m, active_tab="admin_edit")
+
+
+@app.route("/feed")
+def feed():
+    all_reviews = db.execute("""
+        SELECT reviews.*, users.username, users.avatar, movies.title, movies.id AS mid
+        FROM reviews
+        JOIN users ON reviews.user_id = users.id
+        JOIN movies ON reviews.movie_id = movies.id
+        ORDER BY reviews.id DESC
+        LIMIT 50
+    """)
+    return render_template("feed.html", reviews=all_reviews, active_tab="feed")
