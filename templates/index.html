@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block title %}{{ 'Series' if active_tab == 'series' else 'Home' }}{% endblock %}
+{% block main %}
+<h2 class="mb-4 fw-bold">{{ 'Search Results' if active_tab == 'search' else ('Featured Series' if active_tab == 'series' else 'Featured Movies') }}</h2>
+<div class="row">
+    {% for movie in movies %}
+    <div class="card">
+        <img src="{{ movie.poster_url }}" class="card-img-top" alt="{{ movie.title }}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center" style="flex-wrap: wrap; gap: 0.4rem;">
+                <span class="badge">⭐ {{ movie.avg_rating or "No ratings" }}</span>
+                <small class="text-secondary">{{ movie.year }} • {{ movie.seasons if movie.seasons else movie.genre }}</small>
+            </div>
+            {% if movie.imdb_score and movie.rt_score %}
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.2rem; font-size: 0.8rem;">
+                <span style="background: #252525; border: 1px solid #f5c518; color: #f5c518; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: bold;">IMDb {{ movie.imdb_score }}</span>
+                <span style="background: #252525; border: 1px solid #fa320a; color: #ff6b57; padding: 0.15rem 0.45rem; border-radius: 4px; font-weight: bold;">🍅 {{ movie.rt_score }}</span>
+            </div>
+            {% else %}
+            <div style="margin-top: 0.2rem; font-size: 0.8rem;"><span style="background: #252525; border: 1px solid #555; color: #aaa; padding: 0.15rem 0.45rem; border-radius: 4px;">⏳ Awaiting release</span></div>
+            {% endif %}
+            <h5 class="card-title" style="margin-top: 0.3rem;">{{ movie.title }}</h5>
+            <p class="text-secondary" style="flex-grow: 1;">{{ movie.synopsis }}</p>
+            <a href="/movie/{{ movie.id }}" class="btn btn-outline-warning w-100" style="margin-top: 0.8rem;">View details & rate</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div style="text-align: center; margin-top: 3.5rem; padding: 1.5rem; border: 1px dashed #333; border-radius: 10px; background: #161616;">
+    <p style="color: #f5c518; font-weight: bold; letter-spacing: 2px; font-size: 1rem; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+        {% if active_tab == 'series' %}
+            📺 MORE SERIES COMING SOON...
+        {% else %}
+            <img src="/static/claquete-Photoroom.png" alt="" style="width: 22px; height: 22px; object-fit: contain;"> MORE MOVIES COMING SOON...
+        {% endif %}
+    </p>
+</div>
+{% endblock %}

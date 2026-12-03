@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS50Db - {% block title %}{% endblock %}</title>
+    <link rel="icon" type="image/jpeg" href="/static/camerazinhaamarela.jpg?v=2">
+    <link href="/static/styles.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-light" style="min-height: 100vh; display: flex; flex-direction: column;">
+    <nav class="navbar">
+        <div class="container" style="{{ 'justify-content: center;' if not session.get('user_id') or active_tab == 'profiles' else '' }}">
+            <div class="d-flex align-items-center" style="gap: 1.2rem;">
+                <a class="navbar-brand" href="/" style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span>CS50Db</span>
+                    <img src="/static/camerazinhaamarela.jpg?v=2" alt="Logo" style="width: 34px; height: 34px; border-radius: 6px; object-fit: cover;">
+                </a>
+                {% if session["user_id"] and active_tab != "profiles" %}
+                <div class="d-flex gap-2">
+                    <a href="/" class="btn {{ 'btn-warning' if active_tab == 'movies' else 'btn-outline-warning' }}" style="padding: 0.35rem 0.85rem; font-size: 0.9rem;"><img src="/static/claquete-Photoroom.png" alt="" style="width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin-right: 0.35rem;">Movies</a>
+                    <a href="/feed" style="color:#f5c518;font-weight:700;">Feed da Galera</a> {% if session.get("username")=="ADMIN" %}<a href="/admin_add" style="color:#22c55e;font-weight:800;margin-right:12px;">+ Admin</a>{% endif %} <a href="/series" class="btn {{ 'btn-warning' if active_tab == 'series' else 'btn-outline-warning' }}" style="padding: 0.35rem 0.85rem; font-size: 0.9rem;">📺 Series</a>
+                </div>
+                {% endif %}
+            </div>
+            {% if session["user_id"] and active_tab != "profiles" %}
+            <form action="{{ '/series' if active_tab == 'series' else '/' }}" method="get">
+                <input class="form-control" type="search" name="q" placeholder="Search title, genre, or actor..." value="{{ request.args.get('q', '') }}">
+                <button class="btn btn-warning" type="submit" title="Search" style="display: flex; align-items: center; justify-content: center; padding: 0.45rem 0.75rem;"><img src="/static/detetive-Photoroom.png" alt="Search" style="width: 18px; height: 18px; object-fit: contain;"></button>
+            </form>
+            <div class="d-flex align-items-center gap-2">
+                <a href="/profiles" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: #f5c518; font-weight: bold; padding: 0.25rem 0.6rem; border-radius: 20px; border: 1px solid {{ '#f5c518' if active_tab == 'profile' else '#333' }}; background: #1a1a1a;">
+                    <img src="/static/avatars/{{ session['avatar'] or 'nwh.jpg' }}" alt="PFP" style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;">
+                    <span style="display: inline-flex; align-items: center;">@{{ session["username"] }}{% if session["username"] == "ADMIN" %}<svg title="Administrador Oficial" style="width: 17px; height: 17px; vertical-align: middle; margin-left: 4px; fill: #f5c518;" viewBox="0 0 24 24"><path d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg>{% endif %}</span>
+                </a>
+                <a href="/logout" class="btn btn-outline-light" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">Log Out</a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+    <main class="container" style="flex: 1;">{% block main %}{% endblock %}</main>
+    <footer style="background-color: #000; border-top: 1px solid #2a2a2a; padding: 1.8rem 1.5rem; margin-top: 3rem; text-align: center;">
+        <p style="color: #888; font-size: 0.78rem; letter-spacing: 0.5px; margin: 0;">EDUCATIONAL PROJECT. ALL RIGHTS RESERVED TO THE STUDIOS THAT CREATED THESE PRODUCTIONS.</p>
+    </footer>
+</body>
+</html>

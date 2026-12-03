@@ -1,0 +1,6 @@
+flask
+flask-session
+cachelib
+cs50
+werkzeug
+gunicorn

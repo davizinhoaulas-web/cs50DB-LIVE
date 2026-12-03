@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block main %}
+<div style="max-width:720px;margin:2rem auto;padding:0 1rem;">
+    <h2 style="color:#22c55e;margin-bottom:1.2rem;letter-spacing:1px;">🛡️ ADICIONAR FILME / SÉRIE (ADMIN)</h2>
+    <form method="post" action="/admin_add" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:1.4rem;display:flex;flex-direction:column;gap:.9rem;">
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap;">
+            <input type="text" name="title" placeholder="Nome do Filme ou Série *" required style="flex:2;min-width:220px;padding:.75rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;">
+            <select name="media_type" style="padding:.75rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"><option value="movie">Filme</option><option value="series">Série</option></select>
+            <input type="text" name="year" placeholder="Ano (ex: 2026) *" required style="width:130px;padding:.75rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;">
+        </div>
+        <input type="url" name="poster_url" placeholder="Link do Poster (URL da capa) *" required style="padding:.75rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;">
+        <input type="url" name="backdrop_url" placeholder="Link do Wallpaper (URL do fundo panorâmico)" style="padding:.75rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;">
+        <input type="url" name="rt_url" placeholder="Link do Rotten Tomatoes (puxa elenco, duração e nota automaticamente)" style="padding:.75rem;border-radius:8px;border:1px solid #f5c518;background:#111;color:#fff;">
+        <textarea name="synopsis" rows="4" placeholder="Sinopse..." required style="padding:.75rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></textarea>
+        <button type="submit" style="background:#22c55e;color:#000;font-weight:800;border:none;padding:.85rem;border-radius:8px;cursor:pointer;font-size:1rem;">➕ Publicar no Catálogo</button>
+    </form>
+</div>
+{% endblock %}

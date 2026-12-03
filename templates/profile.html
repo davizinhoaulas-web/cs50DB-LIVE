@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}My Profile{% endblock %}
+{% block main %}
+<div style="max-width: 650px; margin: 2rem auto; background: #181818; border: 1px solid #333; border-radius: 14px; padding: 2.2rem; text-align: center;">
+    <img src="/static/avatars/{{ session['avatar'] or 'nwh.jpg' }}" alt="Avatar" style="width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid #f5c518; margin-bottom: 0.8rem;">
+    <h2 style="margin-bottom: 0.2rem;">@{{ session["username"] }}</h2>
+    <p class="text-secondary" style="margin-bottom: 2rem;">Choose your profile picture below:</p>
+
+    <form action="/profile" method="post">
+        <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem;">
+            {% for av in avatars %}
+            <label style="cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                <input type="radio" name="avatar" value="{{ av }}" {{ 'checked' if session['avatar'] == av else '' }} style="accent-color: #f5c518; width: 18px; height: 18px;">
+                <img src="/static/avatars/{{ av }}" alt="{{ av }}" style="width: 95px; height: 95px; border-radius: 50%; object-fit: cover; border: 3px solid {{ '#f5c518' if session['avatar'] == av else '#444' }}; transition: transform 0.2s;">
+            </label>
+            {% endfor %}
+        </div>
+        <button class="btn btn-warning" type="submit" style="padding: 0.7rem 2rem; font-size: 1rem;">Save Profile Picture</button>
+    </form>
+
+    <hr style="border-color: #2e2e2e; margin: 2rem 0 1.5rem;">
+    <p class="text-secondary" style="font-size: 0.9rem; margin-bottom: 0.8rem;">Is someone else using this device?</p>
+    <a href="/logout" class="btn btn-outline-light">Switch Account / Create New Profile</a>
+</div>
+{% endblock %}
