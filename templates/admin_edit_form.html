@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block main %}
+<div style="max-width:780px;margin:2rem auto;padding:0 1rem;">
+    <h2 style="color:#38bdf8;margin-bottom:1.2rem;">✏️ EDITAR TUDO: {{ m.title }}</h2>
+    <form method="post" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:1.4rem;display:flex;flex-direction:column;gap:.85rem;">
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+            <div style="flex:2;min-width:200px;"><label style="color:#aaa;font-size:.78rem;">Nome *</label><input type="text" name="title" value="{{ m.title }}" required style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+            <div><label style="color:#aaa;font-size:.78rem;">Tipo</label><select name="media_type" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"><option value="movie" {% if m.media_type!='series' %}selected{% endif %}>Filme</option><option value="series" {% if m.media_type=='series' %}selected{% endif %}>Série</option></select></div>
+            <div style="width:95px;"><label style="color:#aaa;font-size:.78rem;">Ano</label><input type="text" name="year" value="{{ m.year or '' }}" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+            <div style="width:115px;"><label style="color:#aaa;font-size:.78rem;">Temporadas</label><input type="text" name="seasons" value="{{ m.seasons or '' }}" placeholder="Ex: 3" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        </div>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+            <div style="flex:1;min-width:160px;"><label style="color:#aaa;font-size:.78rem;">Onde Assistir (Streaming / Cinema)</label><input type="text" name="where_to_watch" value="{{ m.where_to_watch or '' }}" placeholder="Ex: Disney+, Netflix, Cinemas" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #38bdf8;background:#111;color:#fff;"></div>
+            <div style="flex:1;min-width:150px;"><label style="color:#aaa;font-size:.78rem;">Gênero</label><input type="text" name="genre" value="{{ m.genre or '' }}" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+            <div style="width:130px;"><label style="color:#aaa;font-size:.78rem;">Duração</label><input type="text" name="duration" value="{{ m.duration or '' }}" placeholder="Ex: 140 min" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        </div>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+            <div style="width:120px;"><label style="color:#aaa;font-size:.78rem;">Nota IMDb</label><input type="text" name="imdb_score" value="{{ m.imdb_score or '' }}" placeholder="Ex: 8.5" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+            <div style="width:130px;"><label style="color:#aaa;font-size:.78rem;">Rotten Tomatoes</label><input type="text" name="rt_score" value="{{ m.rt_score or '' }}" placeholder="Ex: 92%" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+            <div style="flex:1;min-width:160px;"><label style="color:#aaa;font-size:.78rem;">Data de Estreia</label><input type="text" name="release_date" value="{{ m.release_date or '' }}" placeholder="Ex: 17 de Dezembro de 2026" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        </div>
+        <div><label style="color:#aaa;font-size:.78rem;">Prêmios (deixe vazio se não tiver)</label><input type="text" name="awards" value="{{ m.awards or '' }}" placeholder="Ex: Vencedor de 2 Oscars" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        <div><label style="color:#aaa;font-size:.78rem;">Link do Poster (URL)</label><input type="text" name="poster_url" value="{{ m.poster_url or '' }}" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        <div><label style="color:#aaa;font-size:.78rem;">Link do Wallpaper (URL)</label><input type="text" name="backdrop_url" value="{{ m.backdrop_url or '' }}" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        <div><label style="color:#aaa;font-size:.78rem;">Elenco</label><input type="text" name="cast_list" value="{{ m.cast_list or '' }}" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;"></div>
+        <div><label style="color:#f5c518;font-size:.78rem;">Link do Rotten Tomatoes (opcional — puxa elenco, duração e nota automaticamente)</label><input type="url" name="rt_url" placeholder="https://rottentomatoes.com..." style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #f5c518;background:#111;color:#fff;"></div>
+        <div><label style="color:#aaa;font-size:.78rem;">Sinopse</label><textarea name="synopsis" rows="4" style="width:100%;padding:.65rem;border-radius:8px;border:1px solid #333;background:#111;color:#fff;">{{ m.synopsis or '' }}</textarea></div>
+        <div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.4rem;">
+            <button type="submit" style="flex:1;background:#22c55e;color:#000;font-weight:800;border:none;padding:.85rem;border-radius:8px;cursor:pointer;">💾 Salvar Alterações</button>
+            <button type="submit" name="action" value="delete" onclick="return confirm('Tem certeza que deseja excluir este título?')" style="background:#ef4444;color:#fff;font-weight:800;border:none;padding:.85rem 1.2rem;border-radius:8px;cursor:pointer;">🗑️ Excluir</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

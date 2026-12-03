@@ -161,3 +161,59 @@ def admin_add():
             )
             return redirect(f"/movie/{nid}")
     return render_template("admin_add.html", active_tab="admin_add")
+@app.route("/admin_edit/<int:movie_id>", methods=["GET", "POST"])
+def admin_edit(movie_id):
+    if session.get("username") != "ADMIN":
+        return redirect("/")
+    rows = db.execute("SELECT * FROM movies WHERE id = ?", movie_id)
+    if not rows:
+        return redirect("/admin_edit")
+    m = rows[0]
+    if request.method == "POST":
+        if request.form.get("action") == "delete":
+            db.execute("DELETE FROM reviews WHERE movie_id = ?", movie_id)
+            db.execute("DELETE FROM movies WHERE id = ?", movie_id)
+            return redirect("/admin_edit")
+        f = request.form
+        title = (f.get("title") or m["title"]).strip()
+        year = (f.get("year") or "").strip()
+        media_type = f.get("media_type") or "movie"
+        seasons = (f.get("seasons") or "").strip() or None
+        poster_url = (f.get("poster_url") or "").strip()
+        backdrop_url = (f.get("backdrop_url") or "").strip()
+        synopsis = (f.get("synopsis") or "").strip()
+        genre = (f.get("genre") or "").strip()
+        duration = (f.get("duration") or "").strip()
+        cast_list = (f.get("cast_list") or "").strip()
+        where_to_watch = (f.get("where_to_watch") or "").strip()
+        imdb_score = (f.get("imdb_score") or "").strip() or None
+        rt_score = (f.get("rt_score") or "").strip() or None
+        release_date = (f.get("release_date") or "").strip() or None
+        awards = (f.get("awards") or "").strip() or None
+        rt_url = (f.get("rt_url") or "").strip()
+        if rt_url.startswith("http"):
+            import urllib.request, re, json
+            try:
+                req = urllib.request.Request(rt_url, headers={"User-Agent": "Mozilla/5.0"})
+                html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", errors="ignore")
+                for blob in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+                    data = json.loads(blob)
+                    if isinstance(data, dict) and data.get("@type") in ("Movie", "TVSeries"):
+                        actors = [a.get("name") for a in data.get("actor", []) if isinstance(a, dict) and a.get("name")]
+                        if actors: cast_list = ", ".join(actors[:8])
+                        mt = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?", data.get("duration") or "")
+                        if mt:
+                            h, mn = int(mt.group(1) or 0), int(mt.group(2) or 0)
+                            if h or mn: duration = f"{h * 60 + mn} min"
+                        g = data.get("genre")
+                        if isinstance(g, list) and g: genre = ", ".join(g[:3])
+                        elif isinstance(g, str) and g: genre = g
+                        ag = data.get("aggregateRating", {})
+                        if isinstance(ag, dict) and ag.get("ratingValue"): rt_score = f"{ag['ratingValue']}%"
+                        break
+            except Exception:
+                pass
+        db.execute("""UPDATE movies SET title=?, year=?, media_type=?, seasons=?, poster_url=?, backdrop_url=?, synopsis=?, genre=?, duration=?, cast_list=?, where_to_watch=?, imdb_score=?, rt_score=?, release_date=?, awards=? WHERE id=?""",
+                   title, year, media_type, seasons, poster_url, backdrop_url, synopsis, genre, duration, cast_list, where_to_watch, imdb_score, rt_score, release_date, awards, movie_id)
+        return redirect(f"/movie/{movie_id}")
+    return render_template("admin_edit_form.html", m=m, active_tab="admin_edit")
