@@ -1,3 +1,4 @@
+from rt_helper import parse_rt
 import os
 from cs50 import SQL
 from flask import Flask, redirect, render_template, request, session
@@ -113,54 +114,29 @@ def admin_add():
     if session.get("username") != "ADMIN":
         return redirect("/")
     if request.method == "POST":
-        title = (request.form.get("title") or "").strip()
-        year = (request.form.get("year") or "2026").strip()
-        poster_url = (request.form.get("poster_url") or "/static/camerazinhaamarela.jpg").strip()
-        backdrop_url = (request.form.get("backdrop_url") or "").strip()
-        synopsis = (request.form.get("synopsis") or "").strip()
-        rt_url = (request.form.get("rt_url") or "").strip()
-        media_type = request.form.get("media_type") or "movie"
-        duration, cast_list, genre, rt_score = "", "", "Cinema", None
-
-        if rt_url.startswith("http"):
-            import urllib.request, re, json
-            try:
-                req = urllib.request.Request(rt_url, headers={"User-Agent": "Mozilla/5.0"})
-                html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", errors="ignore")
-                for blob in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
-                    try:
-                        data = json.loads(blob)
-                        if isinstance(data, dict) and data.get("@type") in ("Movie", "TVSeries"):
-                            actors = [a.get("name") for a in data.get("actor", []) if isinstance(a, dict) and a.get("name")]
-                            if actors:
-                                cast_list = ", ".join(actors[:8])
-                            dur = data.get("duration") or ""
-                            m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?", dur)
-                            if m:
-                                h, mn = int(m.group(1) or 0), int(m.group(2) or 0)
-                                duration = f"{h * 60 + mn} min" if (h or mn) else ""
-                            g = data.get("genre")
-                            if isinstance(g, list) and g:
-                                genre = ", ".join(g[:3])
-                            elif isinstance(g, str) and g:
-                                genre = g
-                            ag = data.get("aggregateRating", {})
-                            if isinstance(ag, dict) and ag.get("ratingValue"):
-                                rt_score = f"{ag['ratingValue']}%"
-                            break
-                    except Exception:
-                        pass
-            except Exception:
-                pass
-
+        f = request.form
+        title = (f.get("title") or "").strip()
+        rt = parse_rt((f.get("rt_url") or "").strip())
         if title:
             nid = db.execute(
-                """INSERT INTO movies (title, year, genre, synopsis, poster_url, backdrop_url, duration, cast_list, rt_score, media_type)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                title, year, genre, synopsis, poster_url, backdrop_url, duration, cast_list, rt_score, media_type
+                """INSERT INTO movies (title, year, genre, synopsis, poster_url, backdrop_url, duration, cast_list, where_to_watch, rt_score, media_type)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                title, (f.get("year") or "2026").strip(), rt["genre"] or "Cinema",
+                (f.get("synopsis") or "").strip(), (f.get("poster_url") or "/static/camerazinhaamarela.jpg").strip(),
+                (f.get("backdrop_url") or "").strip(), rt["duration"], rt["cast_list"],
+                rt["where_to_watch"], rt["rt_score"], f.get("media_type") or "movie"
             )
             return redirect(f"/movie/{nid}")
     return render_template("admin_add.html", active_tab="admin_add")
+
+@app.route("/admin_edit")
+def admin_edit_list():
+    if session.get("username") != "ADMIN":
+        return redirect("/")
+    q = (request.args.get("q") or "").strip()
+    items = db.execute("SELECT * FROM movies WHERE title LIKE ? ORDER BY title ASC", f"%{q}%") if q else db.execute("SELECT * FROM movies ORDER BY title ASC")
+    return render_template("admin_edit_list.html", items=items, q=q, active_tab="admin_edit")
+
 @app.route("/admin_edit/<int:movie_id>", methods=["GET", "POST"])
 def admin_edit(movie_id):
     if session.get("username") != "ADMIN":
@@ -175,45 +151,16 @@ def admin_edit(movie_id):
             db.execute("DELETE FROM movies WHERE id = ?", movie_id)
             return redirect("/admin_edit")
         f = request.form
-        title = (f.get("title") or m["title"]).strip()
-        year = (f.get("year") or "").strip()
-        media_type = f.get("media_type") or "movie"
-        seasons = (f.get("seasons") or "").strip() or None
-        poster_url = (f.get("poster_url") or "").strip()
-        backdrop_url = (f.get("backdrop_url") or "").strip()
-        synopsis = (f.get("synopsis") or "").strip()
-        genre = (f.get("genre") or "").strip()
-        duration = (f.get("duration") or "").strip()
-        cast_list = (f.get("cast_list") or "").strip()
-        where_to_watch = (f.get("where_to_watch") or "").strip()
-        imdb_score = (f.get("imdb_score") or "").strip() or None
-        rt_score = (f.get("rt_score") or "").strip() or None
-        release_date = (f.get("release_date") or "").strip() or None
-        awards = (f.get("awards") or "").strip() or None
-        rt_url = (f.get("rt_url") or "").strip()
-        if rt_url.startswith("http"):
-            import urllib.request, re, json
-            try:
-                req = urllib.request.Request(rt_url, headers={"User-Agent": "Mozilla/5.0"})
-                html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", errors="ignore")
-                for blob in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
-                    data = json.loads(blob)
-                    if isinstance(data, dict) and data.get("@type") in ("Movie", "TVSeries"):
-                        actors = [a.get("name") for a in data.get("actor", []) if isinstance(a, dict) and a.get("name")]
-                        if actors: cast_list = ", ".join(actors[:8])
-                        mt = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?", data.get("duration") or "")
-                        if mt:
-                            h, mn = int(mt.group(1) or 0), int(mt.group(2) or 0)
-                            if h or mn: duration = f"{h * 60 + mn} min"
-                        g = data.get("genre")
-                        if isinstance(g, list) and g: genre = ", ".join(g[:3])
-                        elif isinstance(g, str) and g: genre = g
-                        ag = data.get("aggregateRating", {})
-                        if isinstance(ag, dict) and ag.get("ratingValue"): rt_score = f"{ag['ratingValue']}%"
-                        break
-            except Exception:
-                pass
-        db.execute("""UPDATE movies SET title=?, year=?, media_type=?, seasons=?, poster_url=?, backdrop_url=?, synopsis=?, genre=?, duration=?, cast_list=?, where_to_watch=?, imdb_score=?, rt_score=?, release_date=?, awards=? WHERE id=?""",
-                   title, year, media_type, seasons, poster_url, backdrop_url, synopsis, genre, duration, cast_list, where_to_watch, imdb_score, rt_score, release_date, awards, movie_id)
+        rt = parse_rt((f.get("rt_url") or "").strip())
+        db.execute(
+            """UPDATE movies SET title=?, year=?, media_type=?, seasons=?, poster_url=?, backdrop_url=?, synopsis=?, genre=?, duration=?, cast_list=?, where_to_watch=?, imdb_score=?, rt_score=?, release_date=?, awards=? WHERE id=?""",
+            (f.get("title") or m["title"]).strip(), (f.get("year") or "").strip(), f.get("media_type") or "movie",
+            (f.get("seasons") or "").strip() or None, (f.get("poster_url") or "").strip(), (f.get("backdrop_url") or "").strip(),
+            (f.get("synopsis") or "").strip(), rt["genre"] or (f.get("genre") or "").strip(),
+            rt["duration"] or (f.get("duration") or "").strip(), rt["cast_list"] or (f.get("cast_list") or "").strip(),
+            rt["where_to_watch"] or (f.get("where_to_watch") or "").strip(), (f.get("imdb_score") or "").strip() or None,
+            rt["rt_score"] or (f.get("rt_score") or "").strip() or None, (f.get("release_date") or "").strip() or None,
+            (f.get("awards") or "").strip() or None, movie_id
+        )
         return redirect(f"/movie/{movie_id}")
     return render_template("admin_edit_form.html", m=m, active_tab="admin_edit")
